@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1b">
+<title>Mind Challenge - Tic Tac Toe</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #28205b 0%, transparent 55%),
+    #090d1b;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 25px 15px;
+}
+
+.game {
+  width: 100%;
+  max-width: 430px;
+  text-align: center;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #c4b5fd;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.sound-btn {
+  border: 1px solid #6552bd;
+  background: #191633;
+  color: #d8ccff;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+h1 {
+  font-size: 38px;
+  margin: 35px 0 5px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg,#8be9ff,#bd9aff,#ff83c5);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: #8790b4;
+  font-size: 13px;
+  letter-spacing: 3px;
+  margin-bottom: 25px;
+}
+
+.panel {
+  background: linear-gradient(145deg,#1b2040,#11172c);
+  border: 1px solid #454075;
+  border-radius: 20px;
+  padding: 19px;
+  box-shadow: 0 10px 35px #0005;
+}
+
+.panel label {
+  display: block;
+  color: #bdb4f4;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #8970ff;
+  border-radius: 12px;
+  background: #242647;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.score {
+  padding: 15px 5px;
+  background: #151c32;
+  border: 1px solid #343e61;
+  border-radius: 16px;
+}
+
+.score span {
+  display: block;
+  color: #a5afcf;
+  font-size: 12px;
+}
+
+.score strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 7px;
+}
+
+#status {
+  min-height: 28px;
+  color: #d2baff;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 25px 0 18px;
+}
+
+.board {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 11px;
+  position: relative;
+}
+
+.cell {
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 1px solid #514b85;
+  background: linear-gradient(145deg,#202947,#151c32);
+  color: white;
+  font-size: clamp(45px,13vw,65px);
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: inset 0 0 15px #0003;
+  transition: .2s;
+}
+
+.cell:active {
+  transform: scale(.94);
+}
+
+.cell.x {
+  color: #64d9ff;
+  text-shadow: 0 0 12px #24aaff, 0 0 25px #168bff;
+  border-color: #39aaff;
+  animation: appear .25s ease;
+}
+
+.cell.o {
+  color: #ff8acb;
+  text-shadow: 0 0 12px #ff4ba6, 0 0 25px #e52d89;
+  border-color: #ed62b2;
+  animation: appear .25s ease;
+}
+
+.cell.win {
+  background: #3a326a;
+  box-shadow: 0 0 25px #a78bfa;
+  border-color: white;
+}
+
+@keyframes appear {
+  from {transform: scale(.5); opacity: .3;}
+  to {transform: scale(1); opacity: 1;}
+}
+
+.win-line {
+  position: absolute;
+  height: 5px;
+  background: white;
+  border-radius: 10px;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 0 10px white, 0 0 22px #a78bfa;
+  animation: lineIn .4s ease;
+}
+
+@keyframes lineIn {
+  from {opacity: 0; transform-origin: center; scale: .2 1;}
+  to {opacity: 1; scale: 1 1;}
+}
+
+.row-0,.row-1,.row-2 {
+  left: 0;
+  width: 100%;
+}
+.row-0 {top: calc((100% - 22px)/6);}
+.row-1 {top: 50%;}
+.row-2 {top: calc(100% - (100% - 22px)/6);}
+
+.col-0,.col-1,.col-2 {
+  top: 0;
+  height: 100%;
+  width: 5px;
+}
+.col-0 {left: calc((100% - 22px)/6);}
+.col-1 {left: 50%;}
+.col-2 {left: calc(100% - (100% - 22px)/6);}
+
+.diag-0,.diag-1 {
+  width: 135%;
+  left: -17.5%;
+  top: 50%;
+}
+.diag-0 {transform: rotate(45deg);}
+.diag-1 {transform: rotate(-45deg);}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.btn {
+  padding: 15px 8px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(100deg,#7656ed,#a45ce9);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 18px #8055dd44;
+}
+
+.btn.secondary {
+  background: #222c48;
+  border: 1px solid #526087;
+  box-shadow: none;
+}
+
+.btn:active,.sound-btn:active {
+  transform: scale(.96);
+}
+
+.footer {
+  color: #687391;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin: 30px 0 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <div class="topbar">
+    <div class="logo">✦ MIND CHALLENGE</div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">
+      🔊
+    </button>
+  </div>
+
+  <h1>TIC TAC TOE</h1>
+  <div class="subtitle">THINK • PLAY • WIN</div>
+
+  <div class="panel">
+    <label for="difficulty">CHOOSE COMPUTER LEVEL</label>
+    <select id="difficulty" onchange="resetGame()">
+      <option value="easy">Easy Mode</option>
+      <option value="hard">Hard Mode</option>
+    </select>
+  </div>
+
+  <div class="scores">
+    <div class="score">
+      <span>YOU (X)</span>
+      <strong id="xScore" style="color:#64d9ff">0</strong>
+    </div>
+    <div class="score">
+      <span>DRAW</span>
+      <strong id="drawScore" style="color:#c4b5fd">0</strong>
+    </div>
+    <div class="score">
+      <span>AI (O)</span>
+      <strong id="oScore" style="color:#ff8acb">0</strong>
+    </div>
+  </div>
+
+  <div id="status">YOUR TURN (X)</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="actions">
+    <button class="btn" onclick="resetGame()">↻ NEW GAME</button>
+    <button class="btn secondary" onclick="resetScores()">RESET SCORES</button>
+  </div>
+
+  <div class="footer">MADE FOR SMART MINDS</div>
+
+</div>
+
+<script>
+const boardElement = document.getElementById("board");
+const statusElement = document.getElementById("status");
+
+let cells = Array(9).fill("");
+let gameOver = false;
+let thinking = false;
+let soundEnabled = true;
+let audioContext = null;
+
+let scores = {X:0, O:0, draw:0};
+
+const winningLines = [
+  [0,1,2], [3,4,5], [6,7,8],
+  [0,3,6], [1,4,7], [2,5,8],
+  [0,4,8], [2,4,6]
+];
+
+// SOUND SYSTEM
+function playTone(frequency, duration, type="sine", volume=.07, delay=0) {
+  if (!soundEnabled) return;
+
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+
+    if (!audioContext) audioContext = new Audio();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(
+      frequency, audioContext.currentTime + delay
+    );
+
+    gain.gain.setValueAtTime(0, audioContext.currentTime + delay);
+    gain.gain.linearRampToValueAtTime(
+      volume, audioContext.currentTime + delay + .02
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      .001, audioContext.currentTime + delay + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start(audioContext.currentTime + delay);
+    oscillator.stop(audioContext.currentTime + delay + duration);
+  } catch(e) {}
+}
+
+function moveSound() {
+  playTone(500,.12,"sine",.06);
+}
+
+function winSound() {
+  playTone(523,.25,"sine",.08,0);
+  playTone(659,.25,"sine",.08,.16);
+  playTone(784,.4,"sine",.08,.32);
+}
+
+function drawSound() {
+  playTone(300,.25,"triangle",.06);
+  playTone(240,.35,"triangle",.06,.2);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+
+  document.getElementById("soundBtn").textContent =
+    soundEnabled ? "🔊" : "🔇";
+
+  if (soundEnabled) moveSound();
+}
+
+// GAME
+function render() {
+  boardElement.innerHTML = "";
+
+  cells.forEach((value,index) => {
+    const button = document.createElement("button");
+
+    button.className = "cell";
+
+    if (value) {
+      button.textContent = value;
+      button.classList.add(value.toLowerCase());
+    }
+
+    button.disabled = gameOver || thinking || value !== "";
+    button.onclick = () => playerMove(index);
+
+    boardElement.appendChild(button);
+  });
+}
+
+function getWinner(board) {
+  for (const line of winningLines) {
+    const [a,b,c] = line;
+
+    if (board[a] && board[a] === board[b] &&
+        board[b] === board[c]) {
+      return {winner:board[a],line};
+    }
+  }
+  return null;
+}
+
+function updateScores() {
+  document.getElementById("xScore").textContent = scores.X;
+  document.getElementById("oScore").textContent = scores.O;
+  document.getElementById("drawScore").textContent = scores.draw;
+}
+
+function finish(winner,line=[]) {
+  gameOver = true;
+
+  if (winner) {
+    scores[winner]++;
+
+    statusElement.textContent =
+      winner === "X" ? "🏆 YOU WIN!" : "🤖 COMPUTER WINS!";
+
+    winSound();
+  } else {
+    scores.draw++;
+    statusElement.textContent = "🤝 IT'S A DRAW!";
+    drawSound();
+  }
+
+  updateScores();
+  render();
+
+  if (winner) {
+    line.forEach(index => {
+      boardElement.children[index].classList.add("win");
+    });
+
+    const lineIndex = winningLines.findIndex(
+      l => l.every(i => line.includes(i))
+    );
+
+    let className;
+
+    if (lineIndex <= 2) className = "row-" + lineIndex;
+    else if (lineIndex <= 5) className = "col-" + (lineIndex-3);
+    else className = "diag-" + (lineIndex-6);
+
+    const winLine = document.createElement("div");
+    winLine.className = "win-line " + className;
+
+    boardElement.appendChild(winLine);
+  }
+}
+
+function playerMove(index) {
+  if (gameOver || thinking || cells[index]) return;
+
+  cells[index] = "X";
+  moveSound();
+
+  const result = getWinner(cells);
+
+  if (result) {
+    finish("X",result.line);
+    return;
+  }
+
+  if (cells.every(Boolean)) {
+    finish(null);
+    return;
+  }
+
+  thinking = true;
+  statusElement.textContent = "🤖 COMPUTER THINKING...";
+  render();
+
+  setTimeout(computerMove,450);
+}
+
+function computerMove() {
+  if (gameOver) return;
+
+  const move = document.getElementById("difficulty").value === "hard"
+    ? findBestMove()
+    : randomMove();
+
+  if (move === undefined) return;
+
+  cells[move] = "O";
+  thinking = false;
+  moveSound();
+
+  const result = getWinner(cells);
+
+  if (result) {
+    finish("O",result.line);
+    return;
+  }
+
+  if (cells.every(Boolean)) {
+    finish(null);
+    return;
+  }
+
+  statusElement.textContent = "YOUR TURN (X)";
+  render();
+}
+
+function randomMove() {
+  const available = cells
+    .map((v,i) => v === "" ? i : null)
+    .filter(i => i !== null);
+
+  if (!available.length) return undefined;
+
+  return available[Math.floor(Math.random()*available.length)];
+}
+
+// HARD AI
+function minimax(board,isMaximizing,depth) {
+  const result = getWinner(board);
+
+  if (result?.winner === "O") return 10-depth;
+  if (result?.winner === "X") return depth-10;
+  if (board.every(Boolean)) return 0;
+
+  if (isMaximizing) {
+    let best = -Infinity;
+
+    for (let i=0;i<9;i++) {
+      if (!board[i]) {
+        board[i] = "O";
+        best = Math.max(best,minimax(board,false,depth+1));
+        board[i] = "";
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+
+    for (let i=0;i<9;i++) {
+      if (!board[i]) {
+        board[i] = "X";
+        best = Math.min(best,minimax(board,true,depth+1));
+        board[i] = "";
+      }
+    }
+    return best;
+  }
+}
+
+function findBestMove() {
+  let bestScore = -Infinity;
+  let bestMove;
+
+  for (let i=0;i<9;i++) {
+    if (!cells[i]) {
+      cells[i] = "O";
+
+      const score = minimax(cells,false,0);
+      cells[i] = "";
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = i;
+      }
+    }
+  }
+
+  return bestMove;
+}
+
+// RESET
+function resetGame() {
+  cells = Array(9).fill("");
+  gameOver = false;
+  thinking = false;
+
+  statusElement.textContent = "YOUR TURN (X)";
+
+  render();
+}
+
+function resetScores() {
+  scores = {X:0,O:0,draw:0};
+  updateScores();
+  resetGame();
+}
+
+render();
+</script>
+
+</body>
+</html>
